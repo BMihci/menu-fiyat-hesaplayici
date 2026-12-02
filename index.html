@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6f4a2f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menü Fiyat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Menü Fiyat Hesaplayıcı</title>
+<style>
+  :root {
+    --bg: #f7f2ec; --card: #ffffff; --text: #2a211b; --muted: #857668; --border: #e7ddd2;
+    --accent: #6f4a2f; --accent-2: #b5763f; --ok: #2f7d5b; --warn: #b7791f; --bad: #c2452d; --chip: #f2e9df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191512; --card: #241e1a; --text: #f3ebe3; --muted: #a8998b; --border: #3a302a;
+      --accent: #c98f5c; --accent-2: #e2b07f; --ok: #5fc195; --warn: #e2b04a; --bad: #ef7a62; --chip: #2f2722;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.4; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 12px 16px 48px; }
+  .hidden { display: none !important; }
+  header h1 { font-size: 1.2rem; margin: 6px 0 2px; }
+  header p { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; }
+  .card p { margin: 0 0 12px; }
+  .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .row-head h2 { margin: 0; }
+  input, select { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid2 .wide { grid-column: 1 / -1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+  .btn.small { padding: 6px 11px; font-size: .85rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hint { color: var(--muted); font-size: .8rem; margin: 10px 0 0; }
+  .x { flex: none; background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 2px 6px; }
+  .x:hover { color: var(--bad); }
+
+  ul.plist { list-style: none; margin: 0; padding: 0; }
+  ul.plist li { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 10px; }
+  ul.plist li:last-child { border-bottom: none; }
+  ul.plist li.sel { background: var(--chip); }
+  .plist .n { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .plist .n small { display: block; color: var(--muted); font-size: .78rem; }
+  .plist .p { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .plist .p small { display: block; font-size: .76rem; }
+  .empty { color: var(--muted); text-align: center; padding: 14px 0; font-size: .92rem; }
+
+  .ing { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .ing .top { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .ing .top input { flex: 1; }
+  .ing .top b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ing .rows { display: grid; grid-template-columns: auto minmax(0, 1fr) 84px minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: .82rem; color: var(--muted); }
+  .ing .rows input, .ing .rows select { font-size: .95rem; padding: 7px 8px; width: 100%; }
+  .ing .warn { color: var(--bad); font-size: .78rem; margin-top: 6px; }
+
+  .res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { background: var(--chip); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .kpi span { display: block; font-size: .78rem; color: var(--muted); }
+  .kpi b { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .kpi.main { grid-column: 1 / -1; background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+  .kpi.main b { font-size: 1.9rem; color: var(--accent); }
+  .ok { color: var(--ok); } .warnc { color: var(--warn); } .bad { color: var(--bad); }
+  .own { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .own label.f { flex: 0 1 160px; }
+  .own .out { flex: 1 1 200px; font-size: .9rem; }
+  .steps { margin: 12px 0 0; padding: 10px 12px; background: var(--chip); border-radius: 12px; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steps div { display: flex; justify-content: space-between; gap: 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); z-index: 20; background: #2a211b; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { background: none; border: none; color: #f3c08f; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧮 Menü Fiyat Hesaplayıcı</h1>
+    <p>Reçete maliyetinden menü fiyatına: maliyet oranı, KDV ve yuvarlama dahil.</p>
+  </header>
+
+  <div class="card hidden" id="welcome">
+    <h2>Hoş geldin 👋</h2>
+    <p>Ürünlerinin reçetesini gir; porsiyon maliyetini ve hedef maliyet oranına göre önerilen satış fiyatını gör. Veriler yalnızca bu cihazda saklanır.</p>
+    <div class="btns">
+      <button class="btn" id="demoBtn" type="button">Örnek verilerle dene</button>
+      <button class="btn ghost" id="startBtn" type="button">Boş başla</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row-head"><h2>Ürünler</h2><button class="btn small" id="newBtn" type="button">+ Yeni ürün</button></div>
+    <ul class="plist" id="plist"></ul>
+  </div>
+
+  <div class="card" id="editor">
+    <div class="row-head">
+      <h2 id="edTitle">Ürün</h2>
+      <div class="btns"><button class="btn ghost small" id="copyBtn" type="button">Kopyala</button><button class="btn ghost small" id="delBtn" type="button">Sil</button></div>
+    </div>
+    <div class="grid2">
+      <label class="f">Ürün adı<input id="pName" maxlength="40" autocomplete="off"></label>
+      <label class="f">Kategori<select id="pCat"><option>Sıcak içecek</option><option>Soğuk içecek</option><option>Tatlı</option><option>Yiyecek</option><option>Diğer</option></select></label>
+    </div>
+    <h2 style="margin-top:16px">Reçete</h2>
+    <div id="ings"></div>
+    <button class="btn ghost small" id="addIng" type="button">+ Hammadde ekle</button>
+    <div class="grid2" style="margin-top:14px">
+      <label class="f">Ambalaj / bardak (₺)<input id="pPack" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Fire payı (%)<input id="pWaste" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </div>
+
+  <div class="card" id="results">
+    <h2>Sonuç</h2>
+    <div class="res">
+      <div class="kpi main"><span>Önerilen menü fiyatı (KDV dahil)</span><b id="rPrice"></b></div>
+      <div class="kpi"><span>Porsiyon maliyeti</span><b id="rCost"></b></div>
+      <div class="kpi"><span>KDV hariç fiyat</span><b id="rNet"></b></div>
+      <div class="kpi"><span>Birim kâr</span><b id="rProfit"></b></div>
+      <div class="kpi"><span>Maliyet oranı</span><b id="rRatio"></b></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="own">
+      <label class="f">Kendi fiyatın (KDV dahil ₺)<input id="pOwn" inputmode="decimal" placeholder="—" autocomplete="off"></label>
+      <div class="out" id="ownOut">Menüde farklı bir fiyat kullanıyorsan yaz; maliyet oranını ve kârını göreyim.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hesap ayarları</h2>
+    <div class="grid2">
+      <label class="f wide">Fiyat nasıl belirlensin?
+        <select id="sMode"><option value="cost">Hedef maliyet oranına göre</option><option value="markup">Maliyete kâr ekleyerek</option></select>
+      </label>
+      <label class="f" id="lblTarget">Hedef maliyet oranı (%)<input id="sTarget" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">KDV oranı (%)<input id="sVat" inputmode="decimal" autocomplete="off"></label>
+      <label class="f wide">Fiyat yuvarlama (yukarı)
+        <select id="sRound"><option value="0">Yuvarlama yok</option><option value="1">1 ₺</option><option value="5">5 ₺</option><option value="10">10 ₺</option></select>
+      </label>
+    </div>
+    <p class="hint">Maliyet oranı, porsiyon maliyetinin KDV hariç satış fiyatına oranıdır; kafelerde genellikle %25-35 hedeflenir. KDV oranını işletmene uygun olanla değiştir.</p>
+  </div>
+
+  <div class="card">
+    <h2>Veriler</h2>
+    <div class="btns">
+      <button class="btn ghost" id="csvBtn" type="button">Excel'e aktar (CSV)</button>
+      <button class="btn ghost" id="backupBtn" type="button">Yedeği indir</button>
+      <label class="btn ghost" for="restoreFile">Yedekten geri yükle</label>
+      <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+      <button class="btn danger" id="resetBtn" type="button">Tümünü sil</button>
+    </div>
+    <p class="hint">Veriler yalnızca bu tarayıcıda saklanır; tarayıcı verilerini silmeden önce yedek al.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'menu-fiyat-v1';
+  const $ = id => document.getElementById(id);
+  const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 });
+  // Kayan nokta artıklarını temizleyip kuruşa yarım-yukarı yuvarlar (31,515 -> 31,52)
+  const r2 = n => Math.round(+(n * 100).toFixed(6)) / 100;
+  const fm = n => money.format(Number.isFinite(n) ? r2(n) : 0);
+  const fin = n => (n == null || n === '' ? '' : String(r2(n)).replace('.', ','));
+  const pct = n => Number.isFinite(n) ? '%' + (Math.round(n * 10) / 10).toLocaleString('tr-TR') : '—';
+  const num = v => {
+    let s = String(v == null ? '' : v).trim().replace(/\s|₺|%/g, '');
+    if (/,/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : NaN;
+  };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const UNITS = { g: ['kütle', 1], kg: ['kütle', 1000], ml: ['hacim', 1], litre: ['hacim', 1000], adet: ['adet', 1] };
+
+  // ---------- Durum ----------
+  const blankProduct = () => ({ id: uid(), name: 'Yeni ürün', cat: 'Diğer', items: [blankItem()], pack: 0, waste: 0, own: null });
+  const blankItem = () => ({ id: uid(), name: '', buyAmount: 1, buyUnit: 'kg', buyPrice: 0, useAmount: 0, useUnit: 'g' });
+  const blank = () => ({ v: 1, started: false, settings: { mode: 'cost', target: 30, markup: 200, vat: 10, round: 5 }, products: [], sel: null });
+  function normalize(s) {
+    const b = blank();
+    if (!s || typeof s !== 'object') return b;
+    b.products = Array.isArray(s.products) ? s.products.filter(p => p && typeof p === 'object').map(p => Object.assign(blankProduct(), p, { items: Array.isArray(p.items) ? p.items : [] })) : [];
+    Object.assign(b.settings, s.settings || {});
+    b.started = !!s.started || b.products.length > 0;
+    b.sel = b.products.some(p => p.id === s.sel) ? s.sel : (b.products[0] ? b.products[0].id : null);
+    return b;
+  }
+  let state = blank();
+  try { const raw = localStorage.getItem(KEY); if (raw) state = normalize(JSON.parse(raw)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('Kaydedilemedi: tarayıcı depolaması kapalı ya da dolu.'); } };
+  const cur = () => state.products.find(p => p.id === state.sel) || null;
+
+  // ---------- Hesap ----------
+  function lineCost(it) {
+    const b = UNITS[it.buyUnit], u = UNITS[it.useUnit];
+    if (!b || !u || b[0] !== u[0]) return { cost: 0, bad: true };
+    const base = it.buyAmount * b[1];
+    if (!(base > 0) || !(it.buyPrice >= 0) || !(it.useAmount >= 0)) return { cost: 0, bad: false };
+    return { cost: it.buyPrice / base * it.useAmount * u[1], bad: false };
+  }
+  function calc(p) {
+    const st = state.settings;
+    const ing = p.items.reduce((a, it) => a + lineCost(it).cost, 0);
+    const wasteAmt = ing * (Number(p.waste) || 0) / 100;
+    const cost = ing + wasteAmt + (Number(p.pack) || 0);
+    const vat = (Number(st.vat) || 0) / 100;
+    let net = NaN;
+    if (st.mode === 'markup') net = cost * (1 + (Number(st.markup) || 0) / 100);
+    else if (Number(st.target) > 0) net = cost / (Number(st.target) / 100);
+    const grossRaw = net * (1 + vat);
+    const step = Number(st.round) || 0;
+    const gross = step > 0 ? Math.ceil(grossRaw / step - 1e-9) * step : grossRaw;
+    const netFinal = gross / (1 + vat);
+    const res = { ing, wasteAmt, cost, netRaw: net, grossRaw, gross, net: netFinal, profit: netFinal - cost, ratio: netFinal > 0 ? cost / netFinal * 100 : NaN };
+    if (p.own > 0) { const on = p.own / (1 + vat); res.own = { net: on, profit: on - cost, ratio: cost / on * 100 }; }
+    return res;
+  }
+  const ratioClass = r => !Number.isFinite(r) ? '' : r <= 30 ? 'ok' : r <= 40 ? 'warnc' : 'bad';
+
+  // ---------- Bildirim ----------
+  let tt = null;
+  function toast(msg, action, fn) {
+    const t = $('toast'); t.textContent = ''; t.appendChild(el('span', null, msg));
+    if (action) { const b = el('button', null, action); b.type = 'button'; b.addEventListener('click', () => { t.classList.remove('show'); fn(); }); t.appendChild(b); }
+    t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), action ? 5000 : 1800);
+  }
+
+  // ---------- Çizim ----------
+  function renderList() {
+    $('welcome').classList.toggle('hidden', state.started);
+    const ul = $('plist'); ul.textContent = '';
+    if (!state.products.length) ul.appendChild(el('li', 'empty', 'Henüz ürün yok. "+ Yeni ürün" ile ekle.'));
+    state.products.forEach(p => {
+      const c = calc(p), li = el('li', p.id === state.sel ? 'sel' : '');
+      li.dataset.id = p.id;
+      const n = el('div', 'n'); n.append(el('b', null, p.name || '(adsız)'), el('small', null, p.cat + ' · maliyet ' + fm(c.cost)));
+      const pr = el('div', 'p'); pr.append(el('b', null, fm(c.gross)));
+      if (c.own) pr.appendChild(el('small', ratioClass(c.own.ratio), 'senin fiyatın ' + fm(p.own) + ' · ' + pct(c.own.ratio)));
+      else pr.appendChild(el('small', ratioClass(c.ratio), 'maliyet ' + pct(c.ratio)));
+      li.append(n, pr);
+      li.addEventListener('click', () => { state.sel = p.id; save(); renderAll(); });
+      ul.appendChild(li);
+    });
+  }
+
+  function renderEditor() {
+    const p = cur();
+    $('editor').classList.toggle('hidden', !p);
+    $('results').classList.toggle('hidden', !p);
+    if (!p) return;
+    $('edTitle').textContent = p.name || 'Ürün';
+    $('pName').value = p.name; $('pCat').value = p.cat;
+    $('pPack').value = fin(p.pack); $('pWaste').value = fin(p.waste); $('pOwn').value = p.own > 0 ? fin(p.own) : '';
+    const box = $('ings'); box.textContent = '';
+    p.items.forEach(it => {
+      const d = el('div', 'ing'); d.dataset.id = it.id;
+      const top = el('div', 'top');
+      const name = el('input'); name.value = it.name; name.placeholder = 'Hammadde (ör. Süt)'; name.maxLength = 40; name.setAttribute('aria-label', 'Hammadde adı');
+      const cost = el('b', 'lc');
+      const del = el('button', 'x', '×'); del.type = 'button'; del.setAttribute('aria-label', 'Hammaddeyi sil');
+      top.append(name, cost, del);
+      const rows = el('div', 'rows');
+      const mk = (val, label) => { const i = el('input'); i.inputMode = 'decimal'; i.value = fin(val); i.setAttribute('aria-label', label); return i; };
+      const unitSel = (val, label) => { const s = el('select'); s.setAttribute('aria-label', label); Object.keys(UNITS).forEach(u => { const o = el('option', null, u); o.value = u; s.appendChild(o); }); s.value = val; return s; };
+      const bA = mk(it.buyAmount, 'Alış miktarı'), bU = unitSel(it.buyUnit, 'Alış birimi'), bP = mk(it.buyPrice, 'Alış fiyatı');
+      const uA = mk(it.useAmount, 'Kullanılan miktar'), uU = unitSel(it.useUnit, 'Kullanım birimi');
+      rows.append(el('span', null, 'Alış'), bA, bU, bP, el('span', null, 'Kullanılan'), uA, uU, el('span', null, ''));
+      bP.placeholder = 'Fiyat ₺';
+      const warn = el('div', 'warn hidden', 'Alış ve kullanım birimi aynı türde olmalı (kütle, hacim ya da adet).');
+      d.append(top, rows, warn);
+      const upd = () => {
+        it.name = name.value.trim();
+        it.buyAmount = num(bA.value); it.buyPrice = num(bP.value); it.useAmount = num(uA.value);
+        it.buyUnit = bU.value; it.useUnit = uU.value;
+        save(); renderLine(d, it); renderResults(); renderList();
+      };
+      [name, bA, bP, uA].forEach(i => i.addEventListener('input', upd));
+      bU.addEventListener('change', () => { // kullanım birimini uygun türe çek
+        const fam = UNITS[bU.value][0];
+        if (UNITS[uU.value][0] !== fam) uU.value = fam === 'kütle' ? 'g' : fam === 'hacim' ? 'ml' : 'adet';
+        upd();
+      });
+      uU.addEventListener('change', upd);
+      del.addEventListener('click', () => {
+        const idx = p.items.indexOf(it); if (idx < 0) return;
+        p.items.splice(idx, 1); save(); renderAll();
+        toast('Hammadde silindi', 'Geri al', () => { p.items.splice(Math.min(idx, p.items.length), 0, it); save(); renderAll(); });
+      });
+      box.appendChild(d);
+      renderLine(d, it);
+    });
+  }
+  function renderLine(d, it) {
+    const lc = lineCost(it);
+    d.querySelector('.lc').textContent = fm(lc.cost);
+    d.querySelector('.warn').classList.toggle('hidden', !lc.bad);
+  }
+
+  function renderResults() {
+    const p = cur(); if (!p) return;
+    const c = calc(p), st = state.settings;
+    $('edTitle').textContent = p.name || 'Ürün';
+    $('rPrice').textContent = Number.isFinite(c.gross) ? fm(c.gross) : '—';
+    $('rCost').textContent = fm(c.cost);
+    $('rNet').textContent = Number.isFinite(c.net) ? fm(c.net) : '—';
+    $('rProfit').textContent = Number.isFinite(c.profit) ? fm(c.profit) : '—';
+    $('rRatio').textContent = pct(c.ratio); $('rRatio').className = ratioClass(c.ratio);
+    const steps = $('steps'); steps.textContent = '';
+    const line = (a, b) => { const r = el('div'); r.append(el('span', null, a), el('span', null, b)); steps.appendChild(r); };
+    line('Hammaddeler', fm(c.ing));
+    line('Fire payı (%' + fin(p.waste || 0) + ')', fm(c.wasteAmt));
+    line('Ambalaj / bardak', fm(Number(p.pack) || 0));
+    line(st.mode === 'markup' ? 'Maliyet + %' + fin(st.markup) + ' kâr (KDV hariç)' : 'Maliyet ÷ %' + fin(st.target) + ' (KDV hariç)', Number.isFinite(c.netRaw) ? fm(c.netRaw) : '—');
+    line('+ KDV %' + fin(st.vat), Number.isFinite(c.grossRaw) ? fm(c.grossRaw) : '—');
+    if (Number(st.round) > 0) line('Yukarı yuvarlama (' + st.round + ' ₺)', Number.isFinite(c.gross) ? fm(c.gross) : '—');
+    const out = $('ownOut');
+    if (c.own) {
+      out.textContent = '';
+      out.append('KDV hariç ' + fm(c.own.net) + ' · kâr ', el('b', null, fm(c.own.profit)), ' · maliyet oranı ');
+      out.appendChild(el('b', ratioClass(c.own.ratio), pct(c.own.ratio)));
+    } else out.textContent = 'Menüde farklı bir fiyat kullanıyorsan yaz; maliyet oranını ve kârını göreyim.';
+  }
+
+  function renderSettings() {
+    const st = state.settings;
+    $('sMode').value = st.mode; $('sVat').value = fin(st.vat); $('sRound').value = String(st.round);
+    $('sTarget').value = fin(st.mode === 'markup' ? st.markup : st.target);
+    $('lblTarget').firstChild.textContent = st.mode === 'markup' ? 'Maliyete eklenecek kâr (%)' : 'Hedef maliyet oranı (%)';
+  }
+  function renderAll() { renderList(); renderEditor(); renderResults(); renderSettings(); }
+
+  // ---------- Olaylar ----------
+  const field = (id, fn) => $(id).addEventListener('input', () => { const p = cur(); if (!p) return; fn(p, $(id).value); save(); renderResults(); renderList(); });
+  field('pName', (p, v) => { p.name = v.trim(); });
+  field('pPack', (p, v) => { const n = num(v); p.pack = n >= 0 ? n : 0; });
+  field('pWaste', (p, v) => { const n = num(v); p.waste = n >= 0 ? n : 0; });
+  field('pOwn', (p, v) => { const n = num(v); p.own = n > 0 ? n : null; });
+  $('pCat').addEventListener('change', () => { const p = cur(); if (p) { p.cat = $('pCat').value; save(); renderList(); } });
+  $('addIng').addEventListener('click', () => {
+    const p = cur(); if (!p) return;
+    p.items.push(blankItem()); save(); renderEditor(); renderResults();
+    const last = $('ings').lastElementChild; if (last) last.querySelector('input').focus();
+  });
+  $('newBtn').addEventListener('click', () => {
+    const p = blankProduct(); state.products.push(p); state.sel = p.id; state.started = true; save(); renderAll();
+    $('pName').select(); $('pName').focus();
+  });
+  $('copyBtn').addEventListener('click', () => {
+    const p = cur(); if (!p) return;
+    const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.name = p.name + ' (kopya)'; c.items.forEach(i => { i.id = uid(); });
+    state.products.splice(state.products.indexOf(p) + 1, 0, c); state.sel = c.id; save(); renderAll(); toast('Kopyası oluşturuldu.');
+  });
+  $('delBtn').addEventListener('click', () => {
+    const p = cur(); if (!p) return;
+    const idx = state.products.indexOf(p);
+    state.products.splice(idx, 1);
+    state.sel = state.products[Math.min(idx, state.products.length - 1)] ? state.products[Math.min(idx, state.products.length - 1)].id : null;
+    save(); renderAll();
+    toast('"' + (p.name || 'Ürün') + '" silindi', 'Geri al', () => { state.products.splice(Math.min(idx, state.products.length), 0, p); state.sel = p.id; save(); renderAll(); });
+  });
+  $('sMode').addEventListener('change', () => { state.settings.mode = $('sMode').value; save(); renderAll(); });
+  $('sTarget').addEventListener('input', () => {
+    const n = num($('sTarget').value); if (!(n > 0)) return;
+    if (state.settings.mode === 'markup') state.settings.markup = n; else state.settings.target = Math.min(n, 100);
+    save(); renderResults(); renderList();
+  });
+  $('sVat').addEventListener('input', () => { const n = num($('sVat').value); if (n >= 0) { state.settings.vat = n; save(); renderResults(); renderList(); } });
+  $('sRound').addEventListener('change', () => { state.settings.round = Number($('sRound').value); save(); renderResults(); renderList(); });
+
+  // ---------- Dışa aktarma ve yedek ----------
+  const txt = s => { s = String(s == null ? '' : s); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+  const dec = n => Number.isFinite(n) ? String(r2(n)).replace('.', ',') : '';
+  const csv = rows => '﻿' + rows.map(r => r.map(c => { const s = String(c == null ? '' : c); return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
+  function download(name, text, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  $('csvBtn').addEventListener('click', () => {
+    const rows = [['Ürün', 'Kategori', 'Porsiyon maliyeti', 'Önerilen fiyat (KDV dahil)', 'KDV hariç', 'Birim kâr', 'Maliyet oranı %', 'Kendi fiyatın', 'Kendi maliyet oranı %']];
+    state.products.forEach(p => { const c = calc(p); rows.push([txt(p.name), p.cat, dec(c.cost), dec(c.gross), dec(c.net), dec(c.profit), dec(c.ratio), p.own > 0 ? dec(p.own) : '', c.own ? dec(c.own.ratio) : '']); });
+    download('menu-fiyatlari-' + today() + '.csv', csv(rows), 'text/csv;charset=utf-8');
+  });
+  $('backupBtn').addEventListener('click', () => download('menu-fiyat-yedek-' + today() + '.json', JSON.stringify(state, null, 1), 'application/json'));
+  $('restoreFile').addEventListener('change', e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try { d = JSON.parse(r.result); } catch (err) { toast('Dosya okunamadı: geçerli bir yedek değil.'); return; }
+      if (!d || !Array.isArray(d.products) || !d.settings) { toast('Bu dosya bir Menü Fiyat yedeği değil.'); return; }
+      if (!confirm('Bu cihazdaki tüm ürünler yedektekilerle değiştirilecek. Devam edilsin mi?')) return;
+      state = normalize(d); state.started = true; save(); renderAll(); toast('Yedek geri yüklendi.');
+    };
+    r.readAsText(f);
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Tüm ürünler ve ayarlar silinecek. Bu işlem geri alınamaz. Emin misin?')) return;
+    state = blank(); save(); renderAll(); toast('Tüm veriler silindi.');
+  });
+
+  // ---------- Başlangıç ----------
+  const I = (name, buyAmount, buyUnit, buyPrice, useAmount, useUnit) => ({ id: uid(), name, buyAmount, buyUnit, buyPrice, useAmount, useUnit });
+  function loadDemo() {
+    state = blank(); state.started = true;
+    state.products = [
+      { id: uid(), name: 'Latte', cat: 'Sıcak içecek', pack: 6, waste: 5, own: 110, items: [I('Kahve çekirdeği', 1, 'kg', 900, 18, 'g'), I('Süt', 1, 'litre', 45, 180, 'ml')] },
+      { id: uid(), name: 'Cold Brew', cat: 'Soğuk içecek', pack: 8, waste: 5, own: 140, items: [I('Kahve çekirdeği', 1, 'kg', 900, 40, 'g'), I('Buz', 10, 'kg', 150, 150, 'g')] },
+      { id: uid(), name: 'Türk kahvesi', cat: 'Sıcak içecek', pack: 0, waste: 3, own: 75, items: [I('Türk kahvesi', 250, 'g', 160, 7, 'g'), I('Lokum', 1, 'kg', 400, 15, 'g')] },
+      { id: uid(), name: 'Brownie', cat: 'Tatlı', pack: 2, waste: 8, own: 95, items: [I('Bitter çikolata', 1, 'kg', 750, 40, 'g'), I('Tereyağı', 1, 'kg', 600, 25, 'g'), I('Un', 1, 'kg', 30, 20, 'g'), I('Yumurta', 30, 'adet', 150, 0.5, 'adet'), I('Şeker', 1, 'kg', 40, 25, 'g')] },
+      { id: uid(), name: 'Limonata', cat: 'Soğuk içecek', pack: 8, waste: 10, own: 85, items: [I('Limon', 1, 'kg', 60, 120, 'g'), I('Şeker', 1, 'kg', 40, 30, 'g'), I('Nane', 1, 'adet', 15, 0.1, 'adet')] },
+    ];
+    state.sel = state.products[0].id;
+    save(); renderAll(); toast('Örnek veriler yüklendi.');
+  }
+  $('demoBtn').addEventListener('click', loadDemo);
+  $('startBtn').addEventListener('click', () => { state.started = true; save(); $('newBtn').click(); });
+
+  renderAll();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

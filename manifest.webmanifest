@@ -1,0 +1,17 @@
+{
+  "name": "Menü Fiyat Hesaplayıcı",
+  "short_name": "Menü Fiyat",
+  "description": "Reçete maliyetinden menü satış fiyatı hesaplama",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2ec",
+  "theme_color": "#6f4a2f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
